@@ -1,0 +1,17 @@
+#!/bin/bash
+
+echo "Listing EC2 Instances..."
+echo "---------------------------------------------"
+
+aws ec2 describe-instances \
+  --query "Reservations[].Instances[].[
+    InstanceId,
+    Tags[?Key=='Name']|[0].Value,
+    InstanceType,
+    State.Name,
+    PrivateIpAddress,
+    PublicIpAddress,
+    Placement.AvailabilityZone
+  ]" \
+  --output table
+

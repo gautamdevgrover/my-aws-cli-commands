@@ -1,0 +1,37 @@
+#!/bin/bash
+
+# -------- VARIABLES (EDIT THESE) --------
+REGION="ap-south-1"
+AMI_ID="ami-019715e0d74f695be"
+INSTANCE_TYPE="t2.micro"
+KEY_NAME="ssh"           # must already exist
+SECURITY_GROUP_ID="sg-07ff7cd0a58f015f7" # must already exist
+SUBNET_ID="subnet-0ad7b876019ef0525"     # must already exist
+VOLUME_SIZE=8                   # GB
+INSTANCE_NAME="ubuntu-demo"
+# ---------------------------------------
+
+echo "Launching EC2 instance..."
+
+aws ec2 run-instances \
+  --region "$REGION" \
+  --image-id "$AMI_ID" \
+  --instance-type "$INSTANCE_TYPE" \
+  --key-name "$KEY_NAME" \
+  --security-group-ids "$SECURITY_GROUP_ID" \
+  --subnet-id "$SUBNET_ID" \
+  --block-device-mappings "[
+    {
+      \"DeviceName\": \"/dev/xvda\",
+      \"Ebs\": {
+        \"VolumeSize\": $VOLUME_SIZE,
+        \"VolumeType\": \"gp3\",
+        \"DeleteOnTermination\": true
+      }
+    }
+  ]" \
+  --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$INSTANCE_NAME}]" \
+  --count 1
+
+echo "EC2 instance launch request submitted."
+
